@@ -10,6 +10,7 @@ This script:
 5. Generates statistics and failure reports
 
 Usage:
+    python3 analyze_unittest_jenkins.py --help
     python3 analyze_unittest_jenkins.py [--max-prs 100] [--output report.json]
     python3 analyze_unittest_jenkins.py --test-filter unittest_mgr --max-prs 50
     python3 analyze_unittest_jenkins.py --release reef --max-prs 30
@@ -800,9 +801,83 @@ class JenkinsAnalyzer:
         print(f"\nDetailed results saved to: {output_file}")
 
 
+def print_help_table():
+    """Print a formatted help table for all command-line flags."""
+    print("\n" + "="*100)
+    print("ANALYZE UNITTEST JENKINS - Command-Line Flags")
+    print("="*100 + "\n")
+    
+    print("USAGE:")
+    print("  python3 analyze_unittest_jenkins.py [OPTIONS]\n")
+    
+    print("QUICK EXAMPLES:")
+    print("  # Analyze all tests across 100 recent PRs")
+    print("  python3 analyze_unittest_jenkins.py --max-prs 100\n")
+    print("  # Focus on mgr unit tests in reef branch")
+    print("  python3 analyze_unittest_jenkins.py --release reef --test-filter unittest_mgr --max-prs 50\n")
+    print("  # High-performance analysis with custom output")
+    print("  python3 analyze_unittest_jenkins.py --workers 20 --download-workers 15 --output my_report.json\n")
+    
+    print("="*100)
+    print(f"{'FLAG':<25} {'DEFAULT':<20} {'DESCRIPTION'}")
+    print("="*100)
+    
+    flags = [
+        ("--help", "N/A", "Display this help table and exit"),
+        ("--max-prs", "100", "Maximum number of PRs to analyze"),
+        ("--output", "unittest_analysis.json", "Output file for detailed JSON results"),
+        ("--github-token", "None", "GitHub personal access token (optional, for higher rate limits)"),
+        ("--release", "main", "Target release branch to analyze (main, reef, quincy, pacific, etc.)"),
+        ("--test-filter", "None", "Filter tests by name pattern (e.g., 'unittest_mgr'). If not specified, analyzes ALL tests"),
+        ("--workers", "Auto", "Number of parallel workers for analyzing PRs (auto-calculated based on CPU cores)"),
+        ("--download-workers", "Auto", "Number of parallel workers per PR for downloading logs (auto-calculated)"),
+        ("--max-connections", "3000", "Maximum total concurrent connections (prevents overwhelming servers)"),
+        ("--quiet", "False", "Reduce terminal output (only show important messages)"),
+        ("--log-file", "None", "Write detailed logs to file (useful with --quiet)"),
+    ]
+    
+    for flag, default, description in flags:
+        # Wrap long descriptions
+        if len(description) > 50:
+            words = description.split()
+            lines = []
+            current_line = []
+            current_length = 0
+            
+            for word in words:
+                if current_length + len(word) + 1 <= 50:
+                    current_line.append(word)
+                    current_length += len(word) + 1
+                else:
+                    lines.append(' '.join(current_line))
+                    current_line = [word]
+                    current_length = len(word)
+            
+            if current_line:
+                lines.append(' '.join(current_line))
+            
+            # Print first line with flag and default
+            print(f"{flag:<25} {default:<20} {lines[0]}")
+            # Print continuation lines
+            for line in lines[1:]:
+                print(f"{'':<25} {'':<20} {line}")
+        else:
+            print(f"{flag:<25} {default:<20} {description}")
+    
+    print("="*100)
+    print("\nREQUIREMENTS:")
+    print("  pip install requests beautifulsoup4\n")
+
+
 def main():
+    # Check for --help flag before argparse to provide custom help
+    if '--help' in sys.argv or '-h' in sys.argv:
+        print_help_table()
+        sys.exit(0)
+    
     parser = argparse.ArgumentParser(
-        description='Analyze unit test results across Ceph PRs'
+        description='Analyze unit test results across Ceph PRs',
+        add_help=False  # Disable default help to use our custom one
     )
     parser.add_argument(
         '--max-prs',
