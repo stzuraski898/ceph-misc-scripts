@@ -42,3 +42,8 @@ Thumbs.db
 !package.json
 
 # Made with Bob
+
+# sample_data — generated outputs are not committed; run benchmarks are
+sample_data/*/
+sample_data/wiki/
+!sample_data/!run-data/
