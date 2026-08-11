@@ -1,0 +1,67 @@
+Fetching tracker issue #78862...
+  QA branch: wip-bharath4-testing-2026-08-04-0439
+Output directory: /home/steven/Projects/ceph-misc-scripts/sample_data/78862
+Threading: workers=32, io-slots=8
+
+=== Step 1: Extracting errors from job logs ===
+Writing extraction report to: /home/steven/Projects/ceph-misc-scripts/sample_data/78862/extracted_errors.txt
+
+Concurrency plan  (io-slots budget=8, max-workers=32):
+  job 426506           0.3 MB  -> 1 slot(s)
+  job 426519         381.2 MB  -> 2 slot(s)
+  job 426597         124.9 MB  -> 1 slot(s)
+  job 426599           4.9 MB  -> 1 slot(s)
+  job 426613           0.3 MB  -> 1 slot(s)
+  job 426617           0.8 MB  -> 1 slot(s)
+  job 426675         381.0 MB  -> 2 slot(s)
+  job 426715           0.3 MB  -> 1 slot(s)
+  job 426721        1704.7 MB  -> 8 slot(s)
+  job 426741           0.3 MB  -> 1 slot(s)
+  => estimated ~7 job(s) grepping concurrently at a time
+
+Found 10 failed/dead job(s) — workers=32, io-slots=8
+  [1/10] job 426715 — 1 hit(s)  (0.20s, io-slots=1)
+  [2/10] job 426613 — 1 hit(s)  (0.21s, io-slots=1)
+  [3/10] job 426506 — 1 hit(s)  (0.35s, io-slots=1)
+  [4/10] job 426741 — 1 hit(s)  (0.41s, io-slots=1)
+  [5/10] job 426617 — 12 hit(s)  (0.48s, io-slots=1)
+  [6/10] job 426599 — 3 hit(s)  (1.46s, io-slots=1)
+  [7/10] job 426597 — 2 hit(s)  (34.47s, io-slots=1)
+  [8/10] job 426519 — 21 hit(s)  (102.89s, io-slots=2)
+  [9/10] job 426675 — 21 hit(s)  (102.98s, io-slots=2)
+  [10/10] job 426721 — 14 hit(s)  (537.62s, io-slots=8)
+
+=== Timing Summary ===
+
+Pipeline stages:
+  fetch_issue_qa_branch                        0.40s
+  find_run_dir_for_branch                      0.49s
+  resolve_output_dir                           0.00s
+  collect_failed_jobs                         63.00s
+  measure_log_sizes                            1.01s
+  extraction_total                           601.63s
+  step1_write_extraction                     601.64s
+  load_wiki                                    0.00s
+  parse_known_issues                           0.02s
+  parse_extraction_report                      0.00s
+  match_jobs_to_issues                         2.53s
+  build_issues_report                          0.00s
+  write_issues_report                          0.00s
+  bob_review                                  19.12s
+  total                                      624.20s
+
+Per-job grep times  (sum=677.51s, sorted slowest-first):
+  job 426721       434.64s  [io-slots=8]
+  job 426519       102.88s  [io-slots=2]
+  job 426675       102.63s  [io-slots=2]
+  job 426597        34.46s  [io-slots=1]
+  job 426599         1.46s  [io-slots=1]
+  job 426617         0.47s  [io-slots=1]
+  job 426506         0.35s  [io-slots=1]
+  job 426613         0.21s  [io-slots=1]
+  job 426741         0.20s  [io-slots=1]
+  job 426715         0.20s  [io-slots=1]
+
+Grep sum vs wall-clock: 677.51s (sum) / 624.20s (wall) — parallelism factor 1.1x  (108.5% of wall)
+======================
+steven:ceph-misc-scripts$
